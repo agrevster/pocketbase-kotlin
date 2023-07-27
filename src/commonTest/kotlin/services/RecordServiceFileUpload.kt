@@ -42,7 +42,7 @@ class RecordServiceFileUpload : TestingUtils() {
                     SchemaField("file",type = SchemaField.SchemaFieldType.FILE, options = SchemaField.SchemaOptions(maxSelect = 1, maxSize = 5242880))
                 )
             )))
-            val record = service.create<TestRecord>(
+            val record = records.create<TestRecord>(
                 testCollection, mapOf("text" to "HI".toJsonPrimitive()),
                 listOf(FileUpload("file", getTestFile(1), "monkey.jpg"))
             )
@@ -61,7 +61,8 @@ class RecordServiceFileUpload : TestingUtils() {
     }
 
 
-    private val service = client.records
+    private val service = client.files
+    private val records = client.records
 
     private fun assertRecordValid(record: TestRecord) {
         assertNotNull(record)
@@ -85,7 +86,7 @@ class RecordServiceFileUpload : TestingUtils() {
     fun create() = runBlocking {
         assertDoesNotFail("No exceptions should be thrown") {
             launch {
-                val record = service.create<TestRecord>(
+                val record = records.create<TestRecord>(
                     testCollection, mapOf("text" to "HELLO".toJsonPrimitive()),
                     listOf(FileUpload("file", getTestFile(1), "monkey.jpg"))
                 )
@@ -101,7 +102,7 @@ class RecordServiceFileUpload : TestingUtils() {
     fun update() = runBlocking {
         assertDoesNotFail("No exceptions should be thrown") {
             launch {
-                val record = service.update<TestRecord>(
+                val record = records.update<TestRecord>(
                     testCollection, modifyRecordId!!, mapOf("text" to "BYE".toJsonPrimitive()),
                     listOf(FileUpload("file", getTestFile(2), "ape.jpg"))
                 )
@@ -118,7 +119,7 @@ class RecordServiceFileUpload : TestingUtils() {
     fun getFile() = runBlocking {
         assertDoesNotFail("No exceptions should be thrown") {
             launch {
-                val record = service.getOne<TestRecord>(testCollection, modifyRecordId!!)
+                val record = records.getOne<TestRecord>(testCollection, modifyRecordId!!)
                 val image = client.httpClient.get(service.getFileURL(record, imageId!!))
                 PocketbaseException.handle(image)
             }
@@ -131,7 +132,7 @@ class RecordServiceFileUpload : TestingUtils() {
     fun removeFile() = runBlocking {
         assertDoesNotFail("No exceptions should be thrown") {
             launch {
-                val record = service.update<TestRecord>(
+                val record = records.update<TestRecord>(
                     testCollection, modifyRecordId!!, mapOf("text" to "BYE".toJsonPrimitive()),
                     listOf(FileUpload("file", null, ""))
                 )
